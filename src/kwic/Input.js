@@ -105,7 +105,9 @@ class Input {
             return "URL is not well formed";
         }
         const host = parsed.hostname;
-        const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
+        const ipv4 = host.split(".");
+        const isIp = (ipv4.length === 4 && ipv4.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255))
+            || host.startsWith("[");
         const isName = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/i.test(host);
         if (!(isIp || isName || host === "localhost")) return "URL host name is not valid";
         return null;
