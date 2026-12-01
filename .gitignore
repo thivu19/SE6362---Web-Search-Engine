@@ -1,6 +1,9 @@
 node_modules/
 .DS_Store
 data/user-lines.json
+data/access-counts.json
+data/deleted-lines.json
+data/*.tmp
 
 # Local only — not needed to run the website
 docs/

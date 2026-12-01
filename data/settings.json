@@ -1,0 +1,18 @@
+{
+  "symbols": "!\"#%&()*+,./:;<=>?@[\\]^_`{|}~“”‘’…",
+  "search": {
+    "mode": "phrase",
+    "caseSensitive": false,
+    "sort": "alpha",
+    "pageSize": 10
+  },
+  "engineTimeoutMs": 3000,
+  "engines": [
+    {
+      "name": "Local KWIC index",
+      "type": "kwic",
+      "url": null,
+      "enabled": true
+    }
+  ]
+}

@@ -54,6 +54,11 @@ class CircularShift {
         return this.#shifts[s - 1] ? this.#shifts[s - 1].line : 0;
     }
 
+    // PUBLIC — position in its line of the first word of shift s (its keyword)
+    getOffsetOf(s) {
+        return this.#shifts[s - 1] ? this.#shifts[s - 1].offset : 0;
+    }
+
     #setShift(s, line, offset) {
         this.#shifts[s - 1] = { line, offset };
     }

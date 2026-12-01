@@ -5,6 +5,7 @@
 // Order: word by word, ignoring case; shorter first when one is a prefix of the
 // other; ties by line number, then shift number.
 // getMatches() also lives here because it relies on that sort order (binary search).
+// alph() over every shift at once is the initial (batch) indexing mode of FR13.
 
 class Alphabetizer {
     #circularShift;
@@ -42,18 +43,28 @@ class Alphabetizer {
         return this.#circularShift.getLineOf(this.#ith(i));
     }
 
-    // PUBLIC — sorted positions whose shift starts with these words (whole words,
-    // lowercase). "index" matches "index ..." but not "indexing ...".
-    getMatches(words) {
+    // PUBLIC — position of the i-th sorted shift's keyword in its line
+    getOffsetOf(i) {
+        return this.#circularShift.getOffsetOf(this.#ith(i));
+    }
+
+    // PUBLIC — sorted positions whose shift starts with these words, matched as whole
+    // words: "index" matches "index ..." but not "indexing ...". Case is ignored unless
+    // caseSensitive is true (FR21), in which case each word must match exactly.
+    // A binary search finds the first match; the matches follow it as one run.
+    getMatches(words, caseSensitive = false) {
         const matches = [];
         if (!words.length) return matches;
-        let low = 1, high = this.getCount() + 1;        // binary search for the first match
+        const lower = words.map(w => String(w).toLowerCase());
+        let low = 1, high = this.getCount() + 1;
         while (low < high) {
             const mid = Math.floor((low + high) / 2);
-            if (this.#compareToQuery(mid, words) < 0) low = mid + 1;
+            if (this.#compareToQuery(mid, lower) < 0) low = mid + 1;
             else high = mid;
         }
-        for (let i = low; i <= this.getCount() && this.#compareToQuery(i, words) === 0; i++) matches.push(i);
+        for (let i = low; i <= this.getCount() && this.#compareToQuery(i, lower) === 0; i++) {
+            if (!caseSensitive || words.every((word, k) => this.getWord(i, k + 1) === word)) matches.push(i);
+        }
         return matches;
     }
 
@@ -81,6 +92,7 @@ class Alphabetizer {
     }
 
     // < 0: entry i sorts before the query; 0: entry i starts with the query; > 0: after
+    // (words are lowercase)
     #compareToQuery(i, words) {
         for (let w = 1; w <= words.length; w++) {
             if (w > this.getWordCount(i)) return -1;

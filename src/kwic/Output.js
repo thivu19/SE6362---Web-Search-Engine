@@ -3,7 +3,11 @@
 const fs = require("fs");
 
 // Output — hides the output format: what the web page receives, and how
-// added lines are saved to the output file.
+// added and deleted lines are saved to the output files.
+// Each entry carries a fixed number of words of context on each side of its keyword,
+// taken from the original line (NFR8).
+
+const CONTEXT_WORDS = 5;
 
 class Output {
     #lineStorage;
@@ -44,19 +48,43 @@ class Output {
         return shifts;
     }
 
-    // PUBLIC — sorted entry i: keyword, context, URL and the original line (description)
+    // PUBLIC — sorted entry i: keyword, context (the rest of the shift), the fixed
+    // context window before and after the keyword in the line, URL and the original
+    // line (description)
     getEntry(i) {
         const alpha = this.#alphabetizer;
         const words = [];
         for (let w = 1; w <= alpha.getWordCount(i); w++) words.push(alpha.getWord(i, w));
         const l = alpha.getLineOf(i);
+        const line = this.getLine(l);
+        const k = alpha.getOffsetOf(i) - 1;      // index of the keyword in the line's words
         return {
+            kind: "entry",
             position: i,
             keyword: words[0],
             context: words.slice(1).join(" "),
+            before: line.words.slice(Math.max(0, k - CONTEXT_WORDS), k).join(" "),
+            after: line.words.slice(k + 1, k + 1 + CONTEXT_WORDS).join(" "),
             line: l,
             url: this.#lineStorage.getUrl(l),
-            description: this.getLine(l).text
+            description: line.text
+        };
+    }
+
+    // PUBLIC — a URL result of a keyword search (FR14): the line's URL and description
+    // (FR11), the query terms it matched, and its matching index entries
+    getUrlResult(l, matched, positions) {
+        const line = this.getLine(l);
+        return {
+            kind: "url",
+            line: l,
+            url: line.url,
+            description: line.text,
+            matched,
+            entries: positions.map(i => {
+                const e = this.getEntry(i);
+                return { position: e.position, keyword: e.keyword, context: e.context, before: e.before, after: e.after };
+            })
         };
     }
 
@@ -77,14 +105,33 @@ class Output {
         };
     }
 
-    // PUBLIC — writes lines fromLine..last to a JSON file [{ text, url }]
-    saveLines(path, fromLine) {
+    // PUBLIC — writes lines fromLine..last to a JSON file [{ text, url }], leaving out
+    // the line numbers in exceptLines (used when lines are deleted, FR17)
+    saveLines(path, fromLine, exceptLines = []) {
         const saved = [];
         for (let l = fromLine; l <= this.#lineStorage.getLineCount(); l++) {
+            if (exceptLines.includes(l)) continue;
             const line = this.getLine(l);
             saved.push({ text: line.text, url: line.url });
         }
-        fs.writeFileSync(path, JSON.stringify(saved, null, 2) + "\n");
+        Output.#writeJson(path, saved);
+    }
+
+    // PUBLIC — adds line l to the JSON file of deleted predefined lines [{ text, url }],
+    // so the line stays deleted after a restart (FR17, NFR13)
+    saveDeletedLine(path, l) {
+        const deleted = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : [];
+        const line = this.getLine(l);
+        deleted.push({ text: line.text, url: line.url });
+        Output.#writeJson(path, deleted);
+    }
+
+    // Writes to a temporary file, then renames it over the target, so a crash while
+    // writing never leaves a half-written data file (NFR13).
+    static #writeJson(path, value) {
+        const temp = `${path}.${process.pid}.tmp`;
+        fs.writeFileSync(temp, JSON.stringify(value, null, 2) + "\n");
+        fs.renameSync(temp, path);
     }
 }
 

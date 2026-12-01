@@ -26,6 +26,7 @@
             <a href="#search">Search</a>
             <a href="#add">Add Lines</a>
             <a href="#index">Index</a>
+            <a href="#settings">Settings</a>
             <a href="#about">About</a>
         </nav>
     </div>
@@ -54,12 +55,56 @@
                         name="query"
                         placeholder="Enter a keyword or phrase"
                         autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="suggestList"
                     >
 
                     <button type="submit" id="searchButton">
                         Search
                     </button>
                 </div>
+
+                <ul id="suggestList" class="suggest-list" role="listbox" aria-label="Keyword suggestions" hidden></ul>
+
+                <div class="search-options" aria-label="Search options">
+                    <label>
+                        <span>Mode</span>
+                        <select id="modeSelect" name="mode">
+                            <option value="phrase">Phrase</option>
+                            <option value="or">OR (any keyword)</option>
+                            <option value="and">AND (all keywords)</option>
+                            <option value="not">NOT (none of the keywords)</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Sort</span>
+                        <select id="sortSelect" name="sort">
+                            <option value="alpha">Alphabetical</option>
+                            <option value="frequency">Most frequently accessed</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Per page</span>
+                        <select id="pageSizeSelect" name="pageSize">
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="0">All</option>
+                        </select>
+                    </label>
+
+                    <label class="check-option">
+                        <input type="checkbox" id="caseCheckbox" name="case">
+                        <span>Case-sensitive</span>
+                    </label>
+                </div>
+
+                <p class="search-hint" id="modeHint">Phrase: results start with these words in order.</p>
             </form>
 
             <div class="suggestions" aria-label="Suggested searches">
@@ -83,7 +128,8 @@
                 One line per row (or separate lines with <code>$</code>).
                 End a line with a URL to link it, e.g.
                 <code>Pipes connect filters https://example.com</code>.
-                Punctuation is removed, and empty or duplicate lines are skipped.
+                The URL must start with <code>http://</code> or <code>https://</code>.
+                Punctuation is removed, and empty, duplicate or invalid-URL lines are skipped.
                 Added lines are saved and indexed right away.
             </p>
         </div>
@@ -91,6 +137,18 @@
         <form class="add-form" id="addForm">
             <label class="sr-only" for="linesInput">Lines to add</label>
             <textarea id="linesInput" rows="5" placeholder="Enter one or more lines"></textarea>
+
+            <fieldset class="index-mode">
+                <legend>Indexing mode</legend>
+                <label>
+                    <input type="radio" name="indexMode" value="incremental" checked>
+                    <span><b>Incremental</b> — merge the new lines into the existing index</span>
+                </label>
+                <label>
+                    <input type="radio" name="indexMode" value="initial">
+                    <span><b>Initial</b> — create the whole index again from all stored lines, including these</span>
+                </label>
+            </fieldset>
 
             <div class="add-actions">
                 <button type="submit" id="addButton" class="primary-button">Add lines</button>
@@ -106,6 +164,8 @@
             <h2 id="index-title">Stored Lines and Sorted Index</h2>
 
             <p class="panel-help" id="indexStats">Loading…</p>
+
+            <p class="panel-help">Use <b>Delete</b> in the stored-lines list to remove a line with its URL and description.</p>
         </div>
 
         <div class="index-views">
@@ -114,6 +174,8 @@
                 <div class="index-body" id="linesBody"></div>
             </details>
 
+            <p id="deleteStatus" class="add-status" role="status"></p>
+
             <details id="indexDetails">
                 <summary>Full sorted KWIC index</summary>
                 <div class="index-body" id="indexBody"></div>
@@ -121,21 +183,104 @@
         </div>
     </section>
 
+    <section class="panel-section" id="settings" aria-labelledby="settings-title">
+        <div>
+            <p class="section-label">CONFIGURATION</p>
+
+            <h2 id="settings-title">Settings</h2>
+
+            <p class="panel-help">
+                Anyone can view the settings. Saving needs the admin key, which the server
+                prints when it starts (or set it with <code>ADMIN_KEY</code>).
+                Changing the noise words or symbols re-creates the index.
+            </p>
+        </div>
+
+        <form class="settings-form" id="settingsForm">
+            <label class="field">
+                <span>Noise words <small>(one per line or separated by commas)</small></span>
+                <textarea id="noiseInput" rows="4"></textarea>
+            </label>
+
+            <label class="field">
+                <span>Meaningless symbols <small>(removed from lines and queries)</small></span>
+                <input type="text" id="symbolsInput" autocomplete="off" spellcheck="false">
+            </label>
+
+            <fieldset class="field-group">
+                <legend>Default search preferences</legend>
+                <label><span>Mode</span>
+                    <select id="defaultMode">
+                        <option value="phrase">Phrase</option>
+                        <option value="or">OR</option>
+                        <option value="and">AND</option>
+                        <option value="not">NOT</option>
+                    </select>
+                </label>
+                <label><span>Sort</span>
+                    <select id="defaultSort">
+                        <option value="alpha">Alphabetical</option>
+                        <option value="frequency">Most frequently accessed</option>
+                    </select>
+                </label>
+                <label><span>Per page</span>
+                    <select id="defaultPageSize">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="0">All</option>
+                    </select>
+                </label>
+                <label class="check-option"><input type="checkbox" id="defaultCase"><span>Case-sensitive</span></label>
+            </fieldset>
+
+            <fieldset class="field-group engines-group">
+                <legend>Search engines <small>(run at the same time; results are combined)</small></legend>
+                <div id="enginesList" class="engines-list"></div>
+                <button type="button" id="addEngineButton" class="secondary-button">Add engine</button>
+                <label><span>Engine timeout (ms)</span>
+                    <input type="number" id="timeoutInput" min="100" max="30000" step="100">
+                </label>
+            </fieldset>
+
+            <label class="field">
+                <span>Admin key</span>
+                <input type="password" id="adminKeyInput" autocomplete="off">
+            </label>
+
+            <div class="add-actions">
+                <button type="submit" id="saveSettingsButton" class="primary-button">Save settings</button>
+                <p id="settingsStatus" class="add-status" role="status"></p>
+            </div>
+        </form>
+    </section>
+
     <section class="about-section" id="about" aria-labelledby="about-title">
         <div>
-            <p class="section-label">PROTOTYPE | PROJECT 1 FINAL</p>
+            <p class="section-label">PROTOTYPE | PROJECT 2 FINAL</p>
 
             <h2 id="about-title">About the Search Engine</h2>
         </div>
 
-        <p>
-            Search returns every index entry whose keyword phrase starts with
-            your query as whole words, ignoring case ("index" finds "index",
-            not "indexing"). The index is built by abstract data types on the
-            server: Input, Line Storage, Circular Shift (with noise
-            elimination), Alphabetizer and Output, run one line at a time by
-            Master Control.
-        </p>
+        <div class="about-text">
+            <p>
+                Phrase search returns every index entry whose keyword phrase starts with
+                your query as whole words ("index" finds "index", not "indexing").
+                OR, AND and NOT search treat each word (or "quoted phrase") as a separate
+                keyword and return the matching URLs. Searches ignore case unless
+                Case-sensitive is checked. Results can be sorted alphabetically or by how
+                often their links were opened, and split into pages.
+            </p>
+            <p>
+                The index is built by abstract data types on the server: Input, Line
+                Storage, Circular Shift (with noise elimination), Alphabetizer and Output,
+                run by Master Control one line at a time (incremental) or all at once
+                (initial). Retriever, Suggester, Result Organizer, Search Engines, Access
+                Log and Settings add keyword search, suggestions, ordering, paging,
+                concurrent engines and configuration.
+            </p>
+        </div>
     </section>
 </main>
 

@@ -53,7 +53,8 @@ a {
 }
 
 button,
-input {
+input,
+select {
     font: inherit;
 }
 
@@ -622,6 +623,326 @@ h1 {
     color: var(--text-muted);
 }
 
+/* Search Options (FR15, FR18, FR19, FR21) */
+
+.search-form {
+    position: relative;
+}
+
+.search-options {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.search-options label,
+.field-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.search-options select,
+.settings-form select,
+.settings-form input[type="text"],
+.settings-form input[type="url"],
+.settings-form input[type="number"],
+.settings-form input[type="password"] {
+    min-height: 36px;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.86rem;
+}
+
+.check-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+}
+
+.search-hint {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* Keyword Suggestions (FR22) */
+
+.suggest-list {
+    position: absolute;
+    z-index: 5;
+    top: 70px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    text-align: left;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.suggest-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.suggest-list li:hover,
+.suggest-list li[aria-selected="true"] {
+    background: var(--primary-soft);
+}
+
+.suggest-count {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.kwic-correction {
+    padding: 10px 14px;
+    border: 1px solid #f2d48f;
+    border-radius: 10px;
+    background: #fff8e6;
+    color: #6b4e00;
+    font-size: 0.9rem;
+}
+
+.kwic-correction a {
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+/* Engines (FR23, NFR15) */
+
+.engine-status {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 0.84rem;
+}
+
+.engine-status li::before {
+    content: "● ";
+}
+
+.engine-ok {
+    color: #23794a;
+}
+
+.engine-failed {
+    color: #a33a2b;
+}
+
+/* Pagination (FR19) */
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0;
+}
+
+.pager button,
+.secondary-button,
+.delete-button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--primary-dark);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.pager button:hover:not(:disabled),
+.secondary-button:hover {
+    background: var(--primary-soft);
+}
+
+.pager button.current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.pager button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.pager-gap {
+    align-self: center;
+    color: var(--text-muted);
+}
+
+.delete-button {
+    color: #a33a2b;
+}
+
+.delete-button:hover {
+    background: #fdecea;
+}
+
+.muted {
+    color: var(--text-muted);
+}
+
+/* KWIC line (NFR8): the keyword sits between equal-width context columns */
+
+.kwic-line {
+    display: grid;
+    grid-template-columns: minmax(9em, 1fr) auto minmax(9em, 1fr);
+    column-gap: 0.4em;
+    min-width: 24em;
+}
+
+.kwic-line + .kwic-line {
+    margin-top: 4px;
+}
+
+.kwic-before {
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.kwic-after {
+    color: var(--text-muted);
+}
+
+/* Indexing Mode (FR13) */
+
+.index-mode {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.86rem;
+}
+
+.index-mode legend,
+.field-group legend {
+    padding: 0 4px;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.index-mode label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.index-mode input {
+    margin-top: 5px;
+    accent-color: var(--primary);
+}
+
+/* Settings (NFR11) */
+
+.settings-form {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.settings-form .field {
+    display: grid;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--navy);
+    font-weight: 650;
+}
+
+.settings-form small,
+.field-group small {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.settings-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    resize: vertical;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+}
+
+.field-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 14px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.86rem;
+}
+
+.engines-group {
+    display: grid;
+    justify-items: start;
+}
+
+.engines-list {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+}
+
+.engine-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+}
+
+.engine-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.engine-row input[type="url"]:disabled {
+    opacity: 0.5;
+}
+
+.about-text p {
+    margin: 0 0 10px;
+    color: var(--text-muted);
+    font-size: 0.93rem;
+}
+
 /* Footer */
 
 .site-footer {
@@ -671,12 +992,20 @@ h1 {
         display: none;
     }
 
+    .header-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
     .site-nav {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
         gap: 2px;
     }
 
     .site-nav a {
-        padding: 8px 9px;
+        padding: 8px 7px;
         font-size: 0.82rem;
     }
 
@@ -738,6 +1067,24 @@ h1 {
 
     .about-section {
         padding: 24px 4px;
+    }
+
+    .suggest-list {
+        top: 124px;
+    }
+
+    .search-options {
+        justify-content: flex-start;
+    }
+
+    .engine-row label,
+    .engine-row input[type="text"],
+    .engine-row input[type="url"] {
+        width: 100%;
+    }
+
+    .engine-row label span {
+        flex: 0 0 48px;
     }
 }
 
